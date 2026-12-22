@@ -1,0 +1,9 @@
+{
+  "solution": {
+    "path": "MugPlugin.sln",
+    "projects": [
+      "Core\\Core.csproj",
+      "Core.Tests\\Core.Tests.csproj"
+    ]
+  }
+}

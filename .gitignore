@@ -9,18 +9,24 @@
 *.user
 *.suo
 *.rsuser
+*.userprefs
 
 # Build folders
-bin/
-obj/
+[Bb]in/
+[Oo]bj/
 [Dd]ebug/
 [Rr]elease/
 out/
+Run/
 
-# Test results
+# Test results and code coverage
 TestResults/
 *.trx
 coverage/
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+coverage.opencover.xml
 
 # Logs
 *.log
@@ -45,7 +51,8 @@ publish/
 *.publish.xml
 *.pubxml
 
-# ReSharper
+# JetBrains Rider / ReSharper
+.idea/
 _ReSharper*/
 *.DotSettings.user
 
@@ -56,5 +63,12 @@ _ReSharper*/
 external/
 local-libs/
 
+# KOMPAS-3D local SDK and COM libraries
+KompasSdk/
+Kompas6API5.dll
+Interop.Kompas6API5.dll
 
-
+# Local part files. Keep models intended for documentation.
+*.m3d
+!docs/**/*.m3d
+!**/Materials/**/*.m3d

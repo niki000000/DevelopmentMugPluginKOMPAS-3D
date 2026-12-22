@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AsconRoot>$(ProgramW6432)\ASCON</AsconRoot>
+    <AsconRoot Condition="'$(ProgramW6432)' == ''">$(ProgramFiles)\ASCON</AsconRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
+  </ItemGroup>
+
+  <!-- Приоритет поиска SDK. Явный путь, KompasSdk, v25 Study, v25 и v23. -->
+  <ItemGroup Condition="'$(KompasApi5Path)' != ''">
+    <_Api5 Include="$(KompasApi5Path)" Condition="Exists('$(KompasApi5Path)')" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KompasApi5Path)' == ''">
+    <_Api5 Include="..\KompasSdk\*Kompas6API5.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KompasApi5Path)' == '' and '@(_Api5)' == ''
+                        and Exists('$(AsconRoot)')">
+    <_Api5 Include="$(AsconRoot)\*25*Study*\SDK\**\Kompas6API5.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KompasApi5Path)' == '' and '@(_Api5)' == ''
+                        and Exists('$(AsconRoot)')">
+    <_Api5 Include="$(AsconRoot)\*25*Study*\SDK\**\Interop.Kompas6API5.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KompasApi5Path)' == '' and '@(_Api5)' == ''
+                        and Exists('$(AsconRoot)')">
+    <_Api5 Include="$(AsconRoot)\*25*\SDK\**\Kompas6API5.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KompasApi5Path)' == '' and '@(_Api5)' == ''
+                        and Exists('$(AsconRoot)')">
+    <_Api5 Include="$(AsconRoot)\*25*\SDK\**\Interop.Kompas6API5.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KompasApi5Path)' == '' and '@(_Api5)' == ''
+                        and Exists('$(AsconRoot)')">
+    <_Api5 Include="$(AsconRoot)\*23*\SDK\**\Kompas6API5.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KompasApi5Path)' == '' and '@(_Api5)' == ''
+                        and Exists('$(AsconRoot)')">
+    <_Api5 Include="$(AsconRoot)\*23*\SDK\**\Interop.Kompas6API5.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'@(_Api5->Count())' == '1'">
+    <Reference Include="@(_Api5->'%(FullPath)')">
+      <EmbedInteropTypes>true</EmbedInteropTypes>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Visual Studio также умеет работать с зарегистрированной kAPI5.tlb. -->
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT' and '$(MSBuildRuntimeType)' == 'Full'
+                        and '$(KompasApi5Path)' == '' and '@(_Api5)' == ''">
+    <COMReference Include="Kompas6API5">
+      <Guid>{0422828C-F174-495E-AC5D-D31014DBBE87}</Guid>
+      <VersionMajor>1</VersionMajor>
+      <VersionMinor>0</VersionMinor>
+      <Lcid>0</Lcid>
+      <WrapperTool>tlbimp</WrapperTool>
+      <EmbedInteropTypes>true</EmbedInteropTypes>
+      <Private>false</Private>
+    </COMReference>
+  </ItemGroup>
+  <Target Name="VerifyApi5" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'@(_Api5->Count())' != '1' and '@(COMReference)' == ''"
+           Text="Задайте KompasApi5Path или поместите одну DLL Kompas6API5 в папку KompasSdk рядом с решением." />
+  </Target>
+</Project>
