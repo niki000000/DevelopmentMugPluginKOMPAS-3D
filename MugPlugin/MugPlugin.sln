@@ -10,6 +10,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core.Tests", "Core.Tests\Co
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Wrapper", "Wrapper\Wrapper.csproj", "{0464BEEB-B22F-496E-B872-CF2582DA6BD6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StressTesting", "StressTesting\StressTesting.csproj", "{C04637AB-E8D0-5EAB-BEDE-E06AA4BFA27A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -35,5 +37,9 @@ Global
 		{0464BEEB-B22F-496E-B872-CF2582DA6BD6}.Debug|x64.Build.0 = Debug|x64
 		{0464BEEB-B22F-496E-B872-CF2582DA6BD6}.Release|x64.ActiveCfg = Release|x64
 		{0464BEEB-B22F-496E-B872-CF2582DA6BD6}.Release|x64.Build.0 = Release|x64
+		{C04637AB-E8D0-5EAB-BEDE-E06AA4BFA27A}.Debug|x64.ActiveCfg = Debug|x64
+		{C04637AB-E8D0-5EAB-BEDE-E06AA4BFA27A}.Debug|x64.Build.0 = Debug|x64
+		{C04637AB-E8D0-5EAB-BEDE-E06AA4BFA27A}.Release|x64.ActiveCfg = Release|x64
+		{C04637AB-E8D0-5EAB-BEDE-E06AA4BFA27A}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 EndGlobal

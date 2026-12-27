@@ -1,6 +1,7 @@
 ﻿namespace Wrapper
 {
     using System;
+    using System.Diagnostics;
     using System.Linq;
     using Core;
 
@@ -31,6 +32,19 @@
         /// </exception>
         public void Build(Parameters parameters)
         {
+            Build(parameters, closeAfterBuild: false);
+        }
+
+        /// <summary>
+        /// Строит одну кружку и по запросу закрывает только эту деталь.
+        /// </summary>
+        /// <param name="parameters">Размеры текущей кружки, мм.</param>
+        /// <param name="closeAfterBuild">
+        /// Закрыть результат без сохранения при нагрузочном тестировании.
+        /// </param>
+        /// <returns>Время построения без закрытия документа.</returns>
+        public TimeSpan Build(Parameters parameters, bool closeAfterBuild)
+        {
             if (parameters == null)
             {
                 throw new ArgumentNullException(nameof(parameters));
@@ -47,11 +61,19 @@
 
             try
             {
+                var timer = Stopwatch.StartNew();
                 _wrapper.Connect();
                 _wrapper.CreatePart();
                 BuildBody(parameters);
                 BuildHandle(parameters);
                 _wrapper.UpdateModel();
+                timer.Stop();
+                if (closeAfterBuild)
+                {
+                    _wrapper.CloseTestPart();
+                }
+
+                return timer.Elapsed;
             }
             catch (Exception error)
             {
@@ -68,14 +90,14 @@
         /// <summary>
         /// Вращает профиль корпуса вместе с дном вокруг оси Z.
         /// </summary>
-        /// <param name="parameters">Размеры L, H и R.</param>
+        /// <param name="parameters">Размеры L, H, R и B.</param>
         private void BuildBody(Parameters parameters)
         {
             double top = parameters.HeightL / 2;
             double bottom = -top;
-            double floor = bottom + parameters.WallThicknessH;
+            double floor = parameters.InnerBottomZ;
             double outside = parameters.BodyDiameterR / 2;
-            double inside = outside - parameters.WallThicknessH;
+            double inside = parameters.InnerRadius;
 
             var plane = _wrapper.GetBasePlane();
             var sketch = _wrapper.CreateSketch(plane);
@@ -91,7 +113,7 @@
         }
 
         /// <summary>
-        /// Строит ручку симметрично относительно середины L.
+        /// Строит ручку на высоте L/2 + S от нижней грани кружки.
         /// </summary>
         /// <param name="parameters">Размеры корпуса, стенки и ручки.</param>
         private void BuildHandle(Parameters parameters)
@@ -103,7 +125,7 @@
             // Торцы входят в стенку, сохраняя просвет у малых ручек.
             double inset = Math.Min(parameters.WallThicknessH, opening) / 2;
             double axis = (parameters.BodyDiameterR / 2) - inset;
-            var plane = _wrapper.GetMiddlePlane();
+            var plane = _wrapper.GetHandlePlane(parameters.HandleOffsetS);
             var sketch = _wrapper.CreateSketch(plane);
             _wrapper.AddAxis(axis, -section, axis, section);
             _wrapper.AddCircle(axis + path, 0, section);

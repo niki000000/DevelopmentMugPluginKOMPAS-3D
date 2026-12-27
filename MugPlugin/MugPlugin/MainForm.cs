@@ -41,6 +41,8 @@
                 { nameof(Parameters.HandleThicknessM), _sectionTextBox },
                 { nameof(Parameters.HandleOuterDiameterN), _handleTextBox },
                 { nameof(Parameters.BodyDiameterR), _diameterTextBox },
+                { nameof(Parameters.BottomThicknessB), _bottomTextBox },
+                { nameof(Parameters.HandleOffsetS), _offsetTextBox },
             };
 
             _heightTextBox.Text = _parameters.HeightL.ToString();
@@ -48,6 +50,8 @@
             _sectionTextBox.Text = _parameters.HandleThicknessM.ToString();
             _handleTextBox.Text = _parameters.HandleOuterDiameterN.ToString();
             _diameterTextBox.Text = _parameters.BodyDiameterR.ToString();
+            _bottomTextBox.Text = _parameters.BottomThicknessB.ToString();
+            _offsetTextBox.Text = _parameters.HandleOffsetS.ToString();
 
             foreach (TextBox field in _fields.Values)
             {
@@ -83,7 +87,7 @@
         }
 
         /// <summary>
-        /// Заменяет все пять значений перед каждой проверкой.
+        /// Заново считывает семь размеров перед каждой проверкой.
         /// </summary>
         /// <returns>Ошибки текущего ввода для модального окна.</returns>
         private Dictionary<string, string> CheckInputs()
@@ -97,6 +101,10 @@
                 Parameters.ParseInput(_handleTextBox.Text);
             _parameters.BodyDiameterR =
                 Parameters.ParseInput(_diameterTextBox.Text);
+            _parameters.BottomThicknessB =
+                Parameters.ParseInput(_bottomTextBox.Text);
+            _parameters.HandleOffsetS =
+                Parameters.ParseInput(_offsetTextBox.Text);
 
             var errors = _parameters.Validate();
             var invalid = new List<string>();
@@ -112,7 +120,7 @@
                 }
             }
 
-            UpdateRanges();
+            UpdateRanges(errors.ContainsKey(nameof(Parameters.HeightL)));
             if (invalid.Count == 0)
             {
                 SetStatus(
@@ -133,13 +141,28 @@
         /// <summary>
         /// Обновляет подсказки, сохраняя исходный текст в полях.
         /// </summary>
-        private void UpdateRanges()
+        /// <param name="heightError">
+        /// Размеры L и N несовместимы или высота задана неверно.
+        /// </param>
+        private void UpdateRanges(bool heightError)
+        {
+            double limit = _parameters.MaxHandleOffsetS;
+            _offsetLimitLabel.Text = heightError || double.IsNaN(limit)
+                ? "Проверьте L и N"
+                : $"±{limit:G15} мм";
+
+            UpdateHeightRange();
+            UpdateHandleRange();
+        }
+
+        /// <summary>Вычисляет подсказку для L по N и S.</summary>
+        private void UpdateHeightRange()
         {
             double minimum = _parameters.MinHeightL;
             double maximum = _parameters.MaxHeightL;
             if (double.IsNaN(minimum) || minimum > maximum)
             {
-                _heightRangeLabel.Text = "Проверьте N";
+                _heightRangeLabel.Text = "Проверьте N и S";
             }
             else
             {
@@ -151,7 +174,11 @@
                 _heightRangeLabel.Text =
                     $"{lowerHint:0.###}–{upperHint:0.###} мм";
             }
+        }
 
+        /// <summary>Показывает пределы N с учётом M, L и S.</summary>
+        private void UpdateHandleRange()
+        {
             double height = _parameters.HeightL;
             double section = _parameters.HandleThicknessM;
             bool validSection = section >= Parameters.MinimumSection
@@ -169,6 +196,13 @@
 
             double lower = _parameters.MinHandleOuterDiameterN;
             double upper = _parameters.MaxHandleOuterDiameterN;
+            if (double.IsNaN(upper) || upper < lower
+                || (validSection && upper <= 2 * section))
+            {
+                _handleRangeLabel.Text = "Проверьте M и S";
+                return;
+            }
+
             _handleRangeLabel.Text = validSection && 2 * section >= lower
                 ? $"{2 * section:G15} < N ≤ {upper:G15} мм"
                 : $"{lower:G15}–{upper:G15} мм";

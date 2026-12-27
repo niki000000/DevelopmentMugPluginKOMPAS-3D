@@ -25,6 +25,9 @@
         /// <summary>Тип объекта «Эскиз».</summary>
         private const short Sketch = 5;
 
+        /// <summary>Тип смещённой плоскости (o3d_planeOffset).</summary>
+        private const short OffsetPlane = 14;
+
         /// <summary>Вращение основания.</summary>
         private const short BaseRotation = 27;
 
@@ -119,13 +122,36 @@
             return Require<ksEntity>(plane);
         }
 
-        /// <summary>Выбирает плоскость на половине высоты кружки.</summary>
-        /// <returns>Базовая плоскость XOY.</returns>
-        internal ksEntity GetMiddlePlane()
+        /// <summary>Выбирает плоскость сечения ручки на отметке S.</summary>
+        /// <param name="offset">
+        /// Смещение от середины кружки в мм. Плюс направлен к ободу.
+        /// </param>
+        /// <returns>Плоскость XOY или параллельная ей плоскость.</returns>
+        internal ksEntity GetHandlePlane(double offset)
         {
-            Stage = "Эскиз ручки";
-            object plane = _part.GetDefaultEntity(PlaneXoy);
-            return Require<ksEntity>(plane);
+            Stage = "Плоскость ручки";
+            object reference = _part.GetDefaultEntity(PlaneXoy);
+            var baseline = Require<ksEntity>(reference);
+            if (offset == 0)
+            {
+                return baseline;
+            }
+
+            object entity = _part.NewEntity(OffsetPlane);
+            var plane = Require<ksEntity>(entity);
+            plane.name = "Плоскость ручки";
+            object data = plane.GetDefinition();
+            var definition = Require<ksPlaneOffsetDefinition>(data);
+            Check(
+                definition.SetPlane(baseline),
+                "Не задана базовая плоскость XOY.");
+
+            // В профиле корпуса на XOZ высота увеличивается против
+            // нормали к XOY. Прямое смещение ведёт к дну кружки.
+            definition.direction = offset < 0;
+            definition.offset = Math.Abs(offset);
+            Check(plane.Create(), "Не удалось сместить плоскость ручки.");
+            return plane;
         }
 
         /// <summary>Открывает эскиз на выбранной плоскости.</summary>
@@ -133,6 +159,7 @@
         /// <returns>Эскиз текущего профиля.</returns>
         internal ksEntity CreateSketch(ksEntity plane)
         {
+            Stage = "Создание эскиза";
             object entity = _part.NewEntity(Sketch);
             _currentSketch = Require<ksEntity>(entity);
             object data = _currentSketch.GetDefinition();
@@ -239,6 +266,14 @@
             object collection = _part.BodyCollection();
             var bodies = Require<ksBodyCollection>(collection);
             Check(bodies.GetCount() == 1, "Не получено единое тело.");
+        }
+
+        /// <summary>Закрывает деталь текущей итерации теста.</summary>
+        internal void CloseTestPart()
+        {
+            Stage = "Закрытие тестовой детали";
+            Check(_document.close(), "Не удалось закрыть тестовую деталь.");
+            _document = null;
         }
 
         /// <summary>Завершает прерванное построение новой детали.</summary>
